@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { Expand, X, Minimize2 } from "lucide-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -18,6 +19,50 @@ export function LocationPickerMap({
   const mapRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  // Close expanded map on Escape (capture phase to prevent parent modal from closing)
+  useEffect(() => {
+    if (!isExpanded) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        e.preventDefault();
+        setIsExpanded(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [isExpanded]);
+
+  // Lock body scroll when expanded
+  useEffect(() => {
+    if (isExpanded) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isExpanded]);
+
+  // Invalidate map size when expand state changes so tiles render correctly
+  useEffect(() => {
+    if (mapInstanceRef.current) {
+      const timeout = setTimeout(() => {
+        mapInstanceRef.current?.invalidateSize();
+        if (markerRef.current) {
+          mapInstanceRef.current?.panTo(markerRef.current.getLatLng());
+        }
+      }, 150);
+      return () => clearTimeout(timeout);
+    }
+  }, [isExpanded]);
+
+  const toggleExpanded = useCallback(() => {
+    setIsExpanded((prev) => !prev);
+  }, []);
 
   useEffect(() => {
     if (!mapRef.current) return;
@@ -115,19 +160,71 @@ export function LocationPickerMap({
   }, [lat, lng]);
 
   return (
-    <div className="relative h-full min-h-[350px] md:min-h-[480px] w-full overflow-hidden rounded-xl border bg-muted shadow-xs group">
-      <div ref={mapRef} className="h-full w-full z-0" />
+    <>
+      {/* Backdrop overlay when expanded */}
+      {isExpanded && (
+        <div
+          className="fixed inset-0 z-[90] bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={toggleExpanded}
+        />
+      )}
 
-      {/* Floating Bottom Coordinates Bar */}
-      <div className="absolute bottom-3 left-3 right-3 z-10 rounded-xl bg-background/95 p-3 backdrop-blur-md text-xs font-semibold text-foreground border shadow-md flex items-center justify-between transition-all group-hover:bg-background">
-        <div className="flex items-center gap-1.5 text-muted-foreground">
-          <span className="inline-block h-2 w-2 rounded-full bg-[#0a4a2e] animate-pulse" />
-          <span>Click or drag pin to set location</span>
+      {/* Fullscreen header bar when expanded */}
+      {isExpanded && (
+        <div className="fixed top-0 left-0 right-0 z-[102] flex items-center justify-between bg-background/95 backdrop-blur-md border-b px-5 py-3">
+          <div className="flex items-center gap-2">
+            <span className="inline-block h-2 w-2 rounded-full bg-[#0a4a2e] animate-pulse" />
+            <span className="text-sm font-semibold text-foreground">
+              Pin Location — Enlarged View
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={toggleExpanded}
+            className="flex items-center gap-1.5 rounded-lg border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground shadow-xs transition-all hover:bg-muted hover:text-foreground"
+          >
+            <X className="h-3.5 w-3.5" />
+            Close
+          </button>
         </div>
-        <div className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-[#0a4a2e] dark:bg-emerald-950 dark:text-emerald-300">
-          {lat.toFixed(4)}, {lng.toFixed(4)}
+      )}
+
+      {/* Map container — same DOM position always, just styled differently */}
+      <div
+        className={
+          isExpanded
+            ? "fixed inset-0 z-[101] pt-[52px] animate-in fade-in zoom-in-95 duration-200"
+            : "relative h-full min-h-[350px] md:min-h-[480px] w-full overflow-hidden rounded-xl border bg-muted shadow-xs group"
+        }
+      >
+        <div ref={mapRef} className="h-full w-full z-0" />
+
+        {/* Expand / Collapse Button */}
+        <button
+          type="button"
+          onClick={toggleExpanded}
+          title={isExpanded ? "Minimize map" : "Enlarge map"}
+          className="absolute top-3 left-3 z-20 flex h-8 w-8 items-center justify-center rounded-lg border bg-background/95 text-muted-foreground shadow-md backdrop-blur-md transition-all hover:bg-background hover:text-foreground hover:shadow-lg"
+        >
+          {isExpanded ? (
+            <Minimize2 className="h-4 w-4" />
+          ) : (
+            <Expand className="h-4 w-4" />
+          )}
+        </button>
+
+        {/* Floating Bottom Hint Pill */}
+        <div className={`absolute left-1/2 -translate-x-1/2 z-10 rounded-full bg-[#0a4a2e]/90 dark:bg-emerald-900/90 backdrop-blur-md shadow-lg transition-all duration-300 group-hover:opacity-70 hover:!opacity-100 ${
+          isExpanded ? "bottom-3 px-4 py-2" : "bottom-2 px-3 py-1.5"
+        }`}>
+          <div className={`flex items-center justify-center gap-1.5 text-white/90 font-medium tracking-wide whitespace-nowrap ${
+            isExpanded ? "text-[11px]" : "text-[10px]"
+          }`}>
+            <svg xmlns="http://www.w3.org/2000/svg" width={isExpanded ? "12" : "10"} height={isExpanded ? "12" : "10"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 opacity-70"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Click or drag pin to set location</span>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

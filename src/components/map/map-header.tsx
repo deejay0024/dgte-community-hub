@@ -12,12 +12,14 @@ import {
   Trash2,
   Droplets,
   Car,
+  ShieldAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { BARANGAYS_LIST } from "@/lib/mock-data";
 import { IssueCategory } from "@/types/issue";
+import { useUser } from "@/lib/user-context";
 
 interface MapHeaderProps {
   searchQuery: string;
@@ -27,6 +29,7 @@ interface MapHeaderProps {
   selectedCategory: IssueCategory | "all";
   onCategoryChange: (c: IssueCategory | "all") => void;
   onOpenReportModal: () => void;
+  onOpenProfile: () => void;
   totalIssuesCount: number;
 }
 
@@ -51,8 +54,19 @@ export function MapHeader({
   selectedCategory,
   onCategoryChange,
   onOpenReportModal,
+  onOpenProfile,
   totalIssuesCount,
 }: MapHeaderProps) {
+  const { user, isLoggedIn } = useUser();
+
+  const userInitials = user
+    ? user.name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
+    : "";
   return (
     <header className="sticky top-0 z-30 flex flex-col border-b bg-background shadow-2xs">
       {/* Top Navbar */}
@@ -100,7 +114,18 @@ export function MapHeader({
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <Link href="/admin" title="Admin Panel">
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5 text-xs font-semibold text-foreground border-input hover:bg-muted"
+            >
+              <ShieldAlert className="h-4 w-4 text-[#0a4a2e] dark:text-emerald-400" />
+              <span className="hidden sm:inline">Admin</span>
+            </Button>
+          </Link>
+
           <Button
             onClick={onOpenReportModal}
             size="sm"
@@ -110,13 +135,23 @@ export function MapHeader({
             Report Issue
           </Button>
 
-          <Link
-            href="/login"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-input bg-muted/50 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            title="Sign In / Account"
-          >
-            <User className="h-4 w-4" />
-          </Link>
+          {isLoggedIn ? (
+            <button
+              onClick={onOpenProfile}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0a4a2e] text-white text-xs font-bold transition-all hover:ring-2 hover:ring-[#0a4a2e]/30 dark:bg-emerald-600 dark:hover:ring-emerald-500/30"
+              title="My Profile"
+            >
+              {userInitials}
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-input bg-muted/50 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              title="Sign In / Account"
+            >
+              <User className="h-4 w-4" />
+            </Link>
+          )}
         </div>
       </div>
 

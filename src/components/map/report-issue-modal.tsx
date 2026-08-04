@@ -3,16 +3,11 @@
 import { useState, useRef, useEffect } from "react";
 import {
   X,
-  Building2,
-  AlertTriangle,
   Trash2,
-  Droplets,
-  Car,
   Camera,
   Navigation,
   MapPin,
   Loader2,
-  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,31 +24,11 @@ interface ReportIssueModalProps {
 }
 
 const CATEGORY_SELECT_OPTIONS = [
-  {
-    value: "infrastructure",
-    label: "Infrastructure",
-    icon: <Building2 className="h-3.5 w-3.5 text-blue-600" />,
-  },
-  {
-    value: "safety",
-    label: "Public Safety",
-    icon: <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />,
-  },
-  {
-    value: "sanitation",
-    label: "Sanitation",
-    icon: <Trash2 className="h-3.5 w-3.5 text-emerald-600" />,
-  },
-  {
-    value: "utilities",
-    label: "Utilities",
-    icon: <Droplets className="h-3.5 w-3.5 text-orange-600" />,
-  },
-  {
-    value: "traffic",
-    label: "Traffic",
-    icon: <Car className="h-3.5 w-3.5 text-purple-600" />,
-  },
+  { value: "infrastructure", label: "Infrastructure" },
+  { value: "safety", label: "Public Safety" },
+  { value: "sanitation", label: "Sanitation" },
+  { value: "utilities", label: "Utilities" },
+  { value: "traffic", label: "Traffic" },
 ];
 
 const BARANGAY_COORDINATES: Record<string, { lat: number; lng: number }> = {

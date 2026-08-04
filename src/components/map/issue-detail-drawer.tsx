@@ -162,26 +162,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
           </div>
         </div>
 
-        {/* Status updates timeline preview */}
-        <div className="space-y-3 border-t pt-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Official Activity ({issue.updatesCount})
-            </h3>
-          </div>
 
-          <div className="space-y-3 pl-2 border-l-2 border-[#0a4a2e]/30 text-xs">
-            <div className="relative pl-4 space-y-1">
-              <div className="absolute -left-[17px] top-1 h-2.5 w-2.5 rounded-full bg-[#0a4a2e]" />
-              <p className="font-semibold text-foreground">
-                Issue Logged in Campanario
-              </p>
-              <p className="text-muted-foreground text-[11px]">
-                Report submitted and dispatched to Barangay {issue.barangay} desk.
-              </p>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Drawer Footer */}
