@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { LocationPickerContainer } from "./location-picker-container";
-import { BARANGAYS_LIST } from "@/lib/mock-data";
+import { BARANGAYS_LIST, BARANGAY_COORDINATES } from "@/lib/mock-data";
 import { CommunityIssue, IssueCategory } from "@/types/issue";
 
 interface ReportIssueModalProps {
@@ -30,27 +30,6 @@ const CATEGORY_SELECT_OPTIONS = [
   { value: "utilities", label: "Utilities" },
   { value: "traffic", label: "Traffic" },
 ];
-
-const BARANGAY_COORDINATES: Record<string, { lat: number; lng: number }> = {
-  "Barangay 1": { lat: 9.309, lng: 123.308 },
-  "Barangay 2": { lat: 9.3075, lng: 123.3065 },
-  "Barangay 3": { lat: 9.305, lng: 123.307 },
-  "Barangay 4": { lat: 9.308, lng: 123.305 },
-  Bantayan: { lat: 9.324, lng: 123.308 },
-  Bagacad: { lat: 9.298, lng: 123.295 },
-  Calindagan: { lat: 9.294, lng: 123.301 },
-  Camanjac: { lat: 9.321, lng: 123.284 },
-  "Candau-ay": { lat: 9.315, lng: 123.275 },
-  Daro: { lat: 9.314, lng: 123.298 },
-  Junob: { lat: 9.297, lng: 123.282 },
-  Looc: { lat: 9.312, lng: 123.311 },
-  Mangnao: { lat: 9.285, lng: 123.297 },
-  Motong: { lat: 9.328, lng: 123.291 },
-  Piapi: { lat: 9.318, lng: 123.309 },
-  Pulantubig: { lat: 9.326, lng: 123.3 },
-  "Tabuc-tubig": { lat: 9.291, lng: 123.304 },
-  Taclobo: { lat: 9.303, lng: 123.293 },
-};
 
 export function ReportIssueModal({
   isOpen,
