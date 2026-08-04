@@ -17,6 +17,11 @@ export const metadata: Metadata = {
   title: "Campanario — Community Platform",
   description:
     "Report issues, connect with neighbors, and help build a safer, more vibrant community.",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 import { Providers } from "@/components/providers";
