@@ -4,6 +4,7 @@ import { CommunityIssue, IssueStatus } from "@/types/issue";
 import { X, MapPin, Calendar, ThumbsUp, CheckCircle2, UserCheck, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CATEGORY_CONFIG } from "@/components/map/category-config";
+import { formatIssueId } from "@/lib/utils";
 
 interface AdminIssueDetailModalProps {
   issue: CommunityIssue | null;
@@ -29,8 +30,11 @@ export function AdminIssueDetailModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b px-6 py-4 bg-muted/20">
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-emerald-100 text-[#0a4a2e] dark:bg-emerald-950 dark:text-emerald-400 border px-2.5 py-0.5 text-xs font-mono font-bold">
-              {issue.id}
+            <span
+              title={issue.id}
+              className="rounded-full bg-emerald-100 text-[#0a4a2e] dark:bg-emerald-950 dark:text-emerald-400 border px-2.5 py-0.5 text-xs font-mono font-bold"
+            >
+              {formatIssueId(issue.id, issue.category)}
             </span>
             <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${categoryConfig.badgeClass}`}>
               <CategoryIcon className="h-3 w-3" />

@@ -8,7 +8,7 @@ import { IssueDetailDrawer } from "@/components/map/issue-detail-drawer";
 import { ReportIssueModal } from "@/components/map/report-issue-modal";
 import { ProfileDrawer } from "@/components/map/profile-drawer";
 import { CommunityIssue, IssueCategory } from "@/types/issue";
-import { List } from "lucide-react";
+import { List, Loader2 } from "lucide-react";
 import { useUser } from "@/lib/user-context";
 import { useIssues } from "@/lib/issues-context";
 
@@ -16,7 +16,7 @@ const REPORTS_PER_PAGE = 6;
 
 export default function MapPage() {
   const { user } = useUser();
-  const { issues, addIssue, deleteIssue } = useIssues();
+  const { issues, loading, addIssue, deleteIssue } = useIssues();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBarangay, setSelectedBarangay] = useState("All Barangays");
   const [selectedCategory, setSelectedCategory] = useState<IssueCategory | "all">("all");
@@ -39,14 +39,10 @@ export default function MapPage() {
         issue.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         issue.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
         issue.barangay.toLowerCase().includes(searchQuery.toLowerCase());
-
       const matchesBarangay =
-        selectedBarangay === "All Barangays" ||
-        issue.barangay === selectedBarangay;
-
+        selectedBarangay === "All Barangays" || issue.barangay === selectedBarangay;
       const matchesCategory =
         selectedCategory === "all" || issue.category === selectedCategory;
-
       return matchesSearch && matchesBarangay && matchesCategory;
     });
   }, [issues, searchQuery, selectedBarangay, selectedCategory]);
@@ -55,32 +51,36 @@ export default function MapPage() {
   const userReports = useMemo(() => {
     if (!user) return [];
     return issues.filter(
-      (issue) => issue.reporterName === user.name || issue.reporterName === "Current User"
+      (issue) => issue.reporterId === user.id
     );
   }, [issues, user]);
 
-  const handleCreateReport = (newReportData: Partial<CommunityIssue>) => {
-    const created = addIssue({
+  const handleCreateReport = async (newReportData: Partial<CommunityIssue>) => {
+    const created = await addIssue({
       ...newReportData,
-      reporterName: user?.name || newReportData.reporterName || "Anonymous Resident",
+      reporterName: newReportData.isAnonymous
+        ? "Anonymous Resident"
+        : user?.name || "Anonymous Resident",
     });
-    setSelectedIssue(created);
+    if (created) {
+      setSelectedIssue(created);
+    }
   };
 
-  const handleDeleteReport = (id: string) => {
-    deleteIssue(id);
+  const handleDeleteReport = async (id: string) => {
+    await deleteIssue(id);
     if (selectedIssue?.id === id) {
       setSelectedIssue(null);
     }
   };
 
   const handleOpenProfile = () => {
-    setSelectedIssue(null); // Close issue drawer
+    setSelectedIssue(null);
     setIsProfileOpen(true);
   };
 
   const handleSelectIssue = (issue: CommunityIssue) => {
-    setIsProfileOpen(false); // Close profile drawer
+    setIsProfileOpen(false);
     setSelectedIssue(issue);
   };
 
@@ -121,14 +121,15 @@ export default function MapPage() {
 
           {/* Cards List */}
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
-            {filteredIssues.length === 0 ? (
+            {loading ? (
               <div className="flex h-64 flex-col items-center justify-center text-center p-4">
-                <p className="font-serif text-base font-bold text-foreground">
-                  No issues found
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Try adjusting your search terms or category filters.
-                </p>
+                <Loader2 className="h-6 w-6 animate-spin text-[#0a4a2e] dark:text-emerald-400 mb-2" />
+                <p className="text-xs text-muted-foreground">Loading reports...</p>
+              </div>
+            ) : filteredIssues.length === 0 ? (
+              <div className="flex h-64 flex-col items-center justify-center text-center p-4">
+                <p className="font-serif text-base font-bold text-foreground">No issues found</p>
+                <p className="mt-1 text-xs text-muted-foreground">Try adjusting your search terms or category filters.</p>
               </div>
             ) : (
               <>
@@ -140,8 +141,6 @@ export default function MapPage() {
                     onSelect={handleSelectIssue}
                   />
                 ))}
-
-                {/* Show More / Summary */}
                 {filteredIssues.length > visibleCount ? (
                   <button
                     onClick={() => setVisibleCount((prev) => prev + REPORTS_PER_PAGE)}
@@ -182,7 +181,9 @@ export default function MapPage() {
         {/* Right Side Issue Detail Drawer */}
         <IssueDetailDrawer
           issue={selectedIssue}
+          currentUserId={user?.id}
           onClose={() => setSelectedIssue(null)}
+          onDelete={handleDeleteReport}
         />
 
         {/* Profile Drawer */}

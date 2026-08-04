@@ -20,6 +20,7 @@ export interface CommunityIssue {
   confirmations: number;
   reportedAt: string;
   reporterName: string;
+  reporterId?: string | null;
   isAnonymous: boolean;
   description: string;
   imageUrl?: string;

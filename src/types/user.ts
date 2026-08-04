@@ -5,4 +5,5 @@ export interface UserProfile {
   barangay: string;
   avatarUrl?: string;
   joinedAt: string;
+  isAdmin: boolean;
 }

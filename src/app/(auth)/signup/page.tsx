@@ -2,14 +2,60 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { createClient } from "@/lib/supabase/client";
 
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    const supabase = createClient();
+    const { error: authError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: name,
+        },
+      },
+    });
+
+    if (authError) {
+      setError(authError.message);
+      setIsSubmitting(false);
+      return;
+    }
+
+    // Email confirmation is disabled, so user is immediately signed in
+    router.push("/map");
+  };
 
   return (
     <div className="flex flex-col justify-between min-h-full">
@@ -24,8 +70,15 @@ export default function SignupPage() {
           </p>
         </div>
 
+        {/* Error Banner */}
+        {error && (
+          <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-400">
+            {error}
+          </div>
+        )}
+
         {/* Form */}
-        <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+        <form className="space-y-5" onSubmit={handleSubmit}>
           {/* Full Name */}
           <div className="space-y-2">
             <Label
@@ -40,6 +93,10 @@ export default function SignupPage() {
               placeholder="Juan Dela Cruz"
               className="h-11"
               data-test="signup-name-input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              disabled={isSubmitting}
             />
           </div>
 
@@ -57,6 +114,10 @@ export default function SignupPage() {
               placeholder="name@example.com"
               className="h-11"
               data-test="signup-email-input"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              disabled={isSubmitting}
             />
           </div>
 
@@ -75,6 +136,10 @@ export default function SignupPage() {
                 placeholder="••••••••"
                 className="h-11 pr-10"
                 data-test="signup-password-input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                disabled={isSubmitting}
               />
               <button
                 type="button"
@@ -107,6 +172,10 @@ export default function SignupPage() {
                 placeholder="••••••••"
                 className="h-11 pr-10"
                 data-test="signup-confirm-input"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+                disabled={isSubmitting}
               />
               <button
                 type="button"
@@ -132,8 +201,16 @@ export default function SignupPage() {
             size="lg"
             className="w-full bg-[#0a4a2e] text-white uppercase tracking-wider text-sm font-semibold hover:bg-[#083d26] dark:bg-emerald-600 dark:hover:bg-emerald-700"
             data-test="signup-submit-btn"
+            disabled={isSubmitting}
           >
-            Sign up
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                Creating account...
+              </>
+            ) : (
+              "Sign up"
+            )}
           </Button>
         </form>
 

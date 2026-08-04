@@ -57,10 +57,10 @@ export default function AdminPage() {
 
           <AdminIssuesTable
             issues={issues}
-            onUpdateStatus={updateIssueStatus}
-            onDeleteIssue={deleteIssue}
-            onBulkDelete={deleteMultipleIssues}
-            onBulkUpdateStatus={updateMultipleStatuses}
+            onUpdateStatus={(id, status) => updateIssueStatus(id, status)}
+            onDeleteIssue={(id) => deleteIssue(id)}
+            onBulkDelete={(ids) => deleteMultipleIssues(ids)}
+            onBulkUpdateStatus={(ids, status) => updateMultipleStatuses(ids, status)}
             onInspectIssue={handleInspect}
           />
         </section>
@@ -70,14 +70,14 @@ export default function AdminPage() {
       <AdminIssueDetailModal
         issue={inspectedIssue}
         onClose={handleCloseInspect}
-        onUpdateStatus={(id: string, status: IssueStatus) => {
-          updateIssueStatus(id, status);
+        onUpdateStatus={async (id: string, status: IssueStatus) => {
+          await updateIssueStatus(id, status);
           if (inspectedIssue && inspectedIssue.id === id) {
             setInspectedIssue((prev) => (prev ? { ...prev, status } : null));
           }
         }}
-        onDelete={(id: string) => {
-          deleteIssue(id);
+        onDelete={async (id: string) => {
+          await deleteIssue(id);
           handleCloseInspect();
         }}
       />

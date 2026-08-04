@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { formatIssueId } from "@/lib/utils";
 
 interface AdminIssuesTableProps {
   issues: CommunityIssue[];
@@ -283,8 +284,8 @@ export function AdminIssuesTable({
 
                     {/* ID */}
                     <td className="p-4 font-mono font-bold text-foreground">
-                      <span className="rounded bg-muted px-2 py-0.5 border text-[11px]">
-                        {issue.id}
+                      <span title={issue.id} className="rounded bg-muted px-2 py-0.5 border text-[11px]">
+                        {formatIssueId(issue.id, issue.category)}
                       </span>
                     </td>
 

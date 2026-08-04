@@ -57,6 +57,25 @@ export default function LeafletMap({
     };
   }, []);
 
+  // Smoothly fly to selected issue on map whenever selectedIssueId changes
+  const lastPannedIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !selectedIssueId) return;
+
+    if (lastPannedIdRef.current === selectedIssueId) return;
+    lastPannedIdRef.current = selectedIssueId;
+
+    const selectedIssue = issues.find((i) => i.id === selectedIssueId);
+    if (selectedIssue && typeof selectedIssue.lat === "number" && typeof selectedIssue.lng === "number") {
+      map.flyTo([selectedIssue.lat, selectedIssue.lng], 16, {
+        duration: 1.2,
+        easeLinearity: 0.25,
+      });
+    }
+  }, [selectedIssueId, issues]);
+
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -115,7 +134,6 @@ export default function LeafletMap({
         .addTo(map)
         .on("click", () => {
           onSelectIssue(issue);
-          map.flyTo([issue.lat, issue.lng], 16, { duration: 1 });
         });
 
       marker.bindTooltip(
