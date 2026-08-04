@@ -43,7 +43,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Protect admin route — require auth + is_admin
+  // Protect admin route — require auth (+ is_admin in production)
   if (pathname.startsWith("/admin")) {
     if (!user) {
       const url = request.nextUrl.clone();
@@ -51,17 +51,19 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    // Check admin flag in profiles table
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("is_admin")
-      .eq("id", user.id)
-      .single();
+    // In production, check is_admin flag in profiles table
+    if (process.env.NODE_ENV !== "development") {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("is_admin")
+        .eq("id", user.id)
+        .single();
 
-    if (!profile?.is_admin) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/map";
-      return NextResponse.redirect(url);
+      if (!profile?.is_admin) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/map";
+        return NextResponse.redirect(url);
+      }
     }
   }
 
