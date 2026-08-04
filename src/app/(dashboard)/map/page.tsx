@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { MapContainer } from "@/components/map/map-container";
 import { MapHeader } from "@/components/map/map-header";
 import { IssueCard } from "@/components/map/issue-card";
@@ -15,6 +16,7 @@ import { useIssues } from "@/lib/issues-context";
 const REPORTS_PER_PAGE = 6;
 
 export default function MapPage() {
+  const router = useRouter();
   const { user } = useUser();
   const { issues, loading, addIssue, deleteIssue } = useIssues();
   const [searchQuery, setSearchQuery] = useState("");
@@ -25,6 +27,14 @@ export default function MapPage() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [showFeed, setShowFeed] = useState(true);
   const [visibleCount, setVisibleCount] = useState(REPORTS_PER_PAGE);
+
+  const handleOpenReportModal = () => {
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    setIsReportModalOpen(true);
+  };
 
   // Reset pagination when filters change
   useEffect(() => {
@@ -94,7 +104,7 @@ export default function MapPage() {
         onBarangayChange={setSelectedBarangay}
         selectedCategory={selectedCategory}
         onCategoryChange={setSelectedCategory}
-        onOpenReportModal={() => setIsReportModalOpen(true)}
+        onOpenReportModal={handleOpenReportModal}
         onOpenProfile={handleOpenProfile}
         totalIssuesCount={filteredIssues.length}
       />

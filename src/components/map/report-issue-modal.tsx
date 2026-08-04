@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import {
-  X, Trash2, Camera, Navigation, MapPin, Loader2,
+  X, Trash2, Camera, Navigation, MapPin, Loader2, LogIn, ShieldAlert
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,7 @@ import { LocationPickerContainer } from "./location-picker-container";
 import { BARANGAYS_LIST, BARANGAY_COORDINATES } from "@/lib/mock-data";
 import { CommunityIssue, IssueCategory } from "@/types/issue";
 import { createClient } from "@/lib/supabase/client";
+import { useUser } from "@/lib/user-context";
 
 interface ReportIssueModalProps {
   isOpen: boolean;
@@ -28,6 +30,7 @@ const CATEGORY_SELECT_OPTIONS = [
 ];
 
 export function ReportIssueModal({ isOpen, onClose, onSubmitReport }: ReportIssueModalProps) {
+  const { user } = useUser();
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<IssueCategory>("infrastructure");
   const [barangay, setBarangay] = useState("Piapi");
@@ -54,6 +57,50 @@ export function ReportIssueModal({ isOpen, onClose, onSubmitReport }: ReportIssu
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
+
+  if (!user) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+        <div className="relative flex w-full max-w-md flex-col items-center rounded-2xl border bg-background p-6 shadow-2xl text-center space-y-4">
+          <button
+            onClick={onClose}
+            className="absolute right-4 top-4 rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0a4a2e]/10 text-[#0a4a2e] dark:bg-emerald-950 dark:text-emerald-400">
+            <ShieldAlert className="h-6 w-6" />
+          </div>
+
+          <div className="space-y-1">
+            <h3 className="font-serif text-xl font-bold text-foreground">
+              Account Required
+            </h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              To keep community reports authentic and accountable, you must be logged in to submit a new report.
+            </p>
+          </div>
+
+          <div className="w-full pt-2 space-y-2">
+            <Link href="/login" className="w-full block">
+              <Button className="w-full gap-2 bg-[#0a4a2e] text-white hover:bg-[#083d26] dark:bg-emerald-600 dark:hover:bg-emerald-700 text-xs font-bold uppercase tracking-wider">
+                <LogIn className="h-4 w-4" />
+                Sign In / Register
+              </Button>
+            </Link>
+            <Button
+              variant="outline"
+              onClick={onClose}
+              className="w-full text-xs font-semibold"
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleBarangayChange = (selected: string) => {
     setBarangay(selected);
